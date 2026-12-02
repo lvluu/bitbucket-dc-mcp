@@ -1,7 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { repoArgs, prArgs, pageArgs } from "#lib/params.js";
-import { branchRef, getClient, prPath, repoPath, resolveProject } from "#lib/client.js";
+import { branchRef, getClient, prPath, repoPath, resolveProject, slugForUser } from "#lib/client.js";
 import { formatError, jsonResult, textResult } from "#lib/errors.js";
 import { fetchPage, pageResult } from "#lib/pagination.js";
 import { summarizePullRequest, summarizeArray } from "#lib/field-filter.js";
@@ -327,7 +327,7 @@ const pullRequestsModule = {
         }, async (args) => {
             try {
                 const client = getClient();
-                await client.delete(`${prPath(args.projectKey, args.repoSlug, args.prId)}/participants/${encodeURIComponent(args.username)}`);
+                await client.delete(`${prPath(args.projectKey, args.repoSlug, args.prId)}/participants/${encodeURIComponent(await slugForUser(args.username))}`);
                 return textResult(`Reviewer '${args.username}' removed from pull request ${String(args.prId)}.`);
             }
             catch (error) {
