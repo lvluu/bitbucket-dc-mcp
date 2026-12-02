@@ -55,9 +55,16 @@ export async function currentUserSlug(): Promise<string> {
     if (typeof name !== "string" || name === "") {
         throw new Error("Cannot tell the token's user: Bitbucket sent no X-AUSERNAME header");
     }
-    const users = await getClient().get<{ values?: { name?: string; slug?: string }[] }>("/users", { params: { filter: name } });
-    userSlug = users.data.values?.find((u) => u.name === name)?.slug ?? name;
+    userSlug = await slugForUser(name);
     return userSlug;
+}
+/** Slug of a username (`John.Doe` gives `john.doe`): REST paths take slugs, not usernames. Falls back to the name. */
+export async function slugForUser(name: string): Promise<string> {
+    const users = await getClient().get<{ values?: { name?: string; slug?: string }[] }>("/users", { params: { filter: name } });
+    const lower = name.toLowerCase();
+    const values = users.data.values ?? [];
+    const match = values.find((u) => u.name === name) ?? values.find((u) => u.name?.toLowerCase() === lower || u.slug === lower);
+    return match?.slug ?? name;
 }
 /** Build the DC API path for a project */
 export function projectPath(projectKey: string | undefined): string {

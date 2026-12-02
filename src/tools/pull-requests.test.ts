@@ -126,3 +126,27 @@ describe("updatePullRequest (#51)", () => {
         expect(body).toMatchObject({ title: "new", description: "d", toRef: current.toRef, reviewers: current.reviewers });
     });
 });
+
+describe("removePullRequestReviewer", () => {
+    test("deletes by the user's slug, not the raw username", async () => {
+        const get = mock(() => Promise.resolve({ data: { values: [{ name: "John.Doe@corp", slug: "john.doe_corp" }] } }));
+        const del = mock(() => Promise.resolve({ data: {} }));
+        client().get = get;
+        client().delete = del;
+        const handler = handlers.get("removePullRequestReviewer");
+        if (handler === undefined) throw new Error("removePullRequestReviewer not registered");
+        const result = await handler({ projectKey: "PROJ", repoSlug: "r", prId: 7, username: "John.Doe@corp" });
+        expect(result.isError).toBeUndefined();
+        expect((get.mock.calls[0] as unknown[])[1]).toEqual({ params: { filter: "John.Doe@corp" } });
+        expect((del.mock.calls[0] as unknown[])[0]).toBe("/projects/PROJ/repos/r/pull-requests/7/participants/john.doe_corp");
+    });
+    test("falls back to the username when no user matches", async () => {
+        client().get = mock(() => Promise.resolve({ data: { values: [] } }));
+        const del = mock(() => Promise.resolve({ data: {} }));
+        client().delete = del;
+        const handler = handlers.get("removePullRequestReviewer");
+        if (handler === undefined) throw new Error("removePullRequestReviewer not registered");
+        await handler({ projectKey: "PROJ", repoSlug: "r", prId: 7, username: "bob" });
+        expect((del.mock.calls[0] as unknown[])[0]).toBe("/projects/PROJ/repos/r/pull-requests/7/participants/bob");
+    });
+});
