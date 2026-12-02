@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.10.1](https://github.com/lvluu/bitbucket-dc-mcp/compare/v1.10.0...v1.10.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* removePullRequestReviewer deletes by user slug, not username ([#71](https://github.com/lvluu/bitbucket-dc-mcp/issues/71)) ([013e2ef](https://github.com/lvluu/bitbucket-dc-mcp/commit/013e2ef8018885707e56f3add117ae8db5c8cc9d))
+
 ## [1.10.0](https://github.com/lvluu/bitbucket-dc-mcp/compare/v1.9.1...v1.10.0) (2026-11-21)
 
 
