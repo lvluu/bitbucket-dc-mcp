@@ -4,7 +4,7 @@ Setup, env vars, tools and client config: `README.md` (short) and `docs/*.md`. N
 
 ## Commands
 
-`bun install` | `bun run build` (tsc 7 → `build/`) | `bun test` | `bun run typecheck` | `bun run dev` (stdio, no build). Edit `src/*.ts`, never `build/`.
+`bun install` | `bun run build` (tsc 7 → `build/`) | `bun test` | `bun run typecheck` (tsrs, native TS7 checker; `typecheck:legacy` = tsc) | `bun run lint` (oxlint, type-aware via oxlint-tsgolint) | `bun run format` / `format:fix` (oxfmt, only the files listed in the script: widen it as files are formatted) | `bun run dev` (stdio, no build). Edit `src/*.ts`, never `build/`.
 History: sources were recovered from the npm package, see `RECOVERY.md`.
 
 ## Layout

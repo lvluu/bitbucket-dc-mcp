@@ -4,11 +4,15 @@ import { renderRecap } from "./render.js";
 
 const at = (y: number, m: number, d: number, h = 12): number => new Date(y, m - 1, d, h).getTime();
 const input: RecapInput = {
-    year: 2026, repos: 2, reviewsApproved: 3,
+    year: 2026,
+    repos: 2,
+    reviewsApproved: 3,
     profile: { user: "ada", name: "Ada <Lovelace>", avatar: "" },
     commits: [
-        { repo: "a", at: at(2026, 3, 2), subject: "feat(x): one" }, { repo: "a", at: at(2026, 3, 3), subject: "fix: two" },
-        { repo: "b", at: at(2026, 3, 4), subject: "docs: three" }, { repo: "a", at: at(2026, 3, 9), subject: "no prefix" },
+        { repo: "a", at: at(2026, 3, 2), subject: "feat(x): one" },
+        { repo: "a", at: at(2026, 3, 3), subject: "fix: two" },
+        { repo: "b", at: at(2026, 3, 4), subject: "docs: three" },
+        { repo: "a", at: at(2026, 3, 9), subject: "no prefix" },
     ],
     prs: [
         { id: 1, title: "big", repo: "a", state: "MERGED", created: at(2026, 3, 2, 0), closed: at(2026, 3, 2, 2) },
@@ -25,10 +29,14 @@ describe("aggregate", () => {
         expect(r.activeDays).toBe(4);
         expect(r.longestStreak).toBe(3);
         expect(r.topRepos[0]).toEqual(["a", 3]);
-        expect(r.topKinds.map(k => k[0]).sort()).toEqual(["docs", "feat", "fix"]);
+        expect(r.topKinds.map((k) => k[0]).sort()).toEqual(["docs", "feat", "fix"]);
     });
     test("language share is over code files only (md ignored)", () => {
-        expect(r.languages).toEqual([["TypeScript", 50], ["Java", 25], ["Python", 25]]);
+        expect(r.languages).toEqual([
+            ["TypeScript", 50],
+            ["Java", 25],
+            ["Python", 25],
+        ]);
         expect(r.filesChanged).toBe(5);
     });
     test("PR numbers, median merge time and biggest PR", () => {
@@ -51,8 +59,17 @@ test("longestStreak spans month ends", () => {
 });
 
 test("powerLevel tiers up to Ultra Instinct", () => {
-    expect([0, 500, 2000, 4000, 6000, 8000, 10000, 15000, 20000].map(powerLevel)).toEqual(
-        ["Rookie", "Regular", "Elite", "Super Saiyan", "Super Saiyan 2", "Super Saiyan 3", "Super Saiyan God", "Super Saiyan Blue", "Ultra Instinct"]);
+    expect([0, 500, 2000, 4000, 6000, 8000, 10000, 15000, 20000].map(powerLevel)).toEqual([
+        "Rookie",
+        "Regular",
+        "Elite",
+        "Super Saiyan",
+        "Super Saiyan 2",
+        "Super Saiyan 3",
+        "Super Saiyan God",
+        "Super Saiyan Blue",
+        "Ultra Instinct",
+    ]);
 });
 
 describe("renderRecap", () => {
@@ -61,7 +78,7 @@ describe("renderRecap", () => {
         expect(html).toContain("Ada &lt;Lovelace&gt;");
         expect(html).not.toContain("Ada <Lovelace>");
         expect(html.match(/class="sl /g)?.length).toBe(9);
-        expect(html).toContain('rel=icon');
+        expect(html).toContain("rel=icon");
         expect(html.match(/class="card/g)?.length).toBe(3);
     });
 });

@@ -1,0 +1,8 @@
+{
+    "$schema": "./node_modules/oxfmt/configuration_schema.json",
+    "tabWidth": 4,
+    "trailingComma": "all",
+    "arrowParens": "always",
+    "printWidth": 140,
+    "ignorePatterns": ["build/**", "node_modules/**", "CHANGELOG.md", "bun.lock", "test/e2e/stub-bitbucket.mjs"]
+}

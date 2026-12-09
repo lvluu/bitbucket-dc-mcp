@@ -6,7 +6,6 @@ import { formatError, jsonResult } from "#lib/errors.js";
 import { fetchPage, pageResult } from "#lib/pagination.js";
 import { summarizeRepository, summarizeArray } from "#lib/field-filter.js";
 // Shared description constants
-const DESC_PROJECT_KEY = "Project key";
 const repositoriesModule = {
     type: "tool",
     name: "repositories",

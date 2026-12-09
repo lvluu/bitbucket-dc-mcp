@@ -1,0 +1,26 @@
+{
+    "$schema": "./node_modules/oxlint/configuration_schema.json",
+    "plugins": ["typescript", "unicorn", "import", "node"],
+    "categories": {
+        "correctness": "error",
+        "suspicious": "warn"
+    },
+    "env": {
+        "builtin": true,
+        "node": true,
+        "es2022": true
+    },
+    "options": {
+        "typeAware": true
+    },
+    "ignorePatterns": ["build/**", "node_modules/**", "test/e2e/stub-bitbucket.mjs"],
+    "rules": {
+        "typescript/no-floating-promises": "error",
+        "typescript/no-misused-promises": "error",
+        "typescript/await-thenable": "error",
+        "eqeqeq": "error",
+        "no-console": "off",
+        "typescript/no-unsafe-type-assertion": "off",
+        "typescript/no-unnecessary-type-assertion": "off"
+    }
+}

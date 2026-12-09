@@ -29,7 +29,7 @@ const prCommentsModule = {
                 const client = getClient();
                 const state = args.state ?? "UNRESOLVED";
                 const result = await fetchFiltered<PrActivity, PrComment>(client, `${prPath(args.projectKey, args.repoSlug, args.prId)}/activities`, (a) => {
-                    if (a.action !== "COMMENTED" || a.comment == null)
+                    if (a.action !== "COMMENTED" || a.comment === undefined || a.comment === null)
                         return undefined;
                     const c = a.comment as PrComment;
                     if (state === "ALL")

@@ -24,6 +24,8 @@ jobs:
           node-version: "22"
       - run: bun install --frozen-lockfile
       - run: bun run typecheck
+      - run: bun run lint
+      - run: bun run format
       - run: bun test src
       - run: bun run build
       - run: bun test test/e2e
