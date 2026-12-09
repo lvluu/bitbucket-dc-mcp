@@ -1,6 +1,8 @@
 # Bitbucket DC MCP Server
 
 [![npm version](https://img.shields.io/npm/v/@shibainu16/bitbucket-dc-mcp.svg)](https://www.npmjs.com/package/@shibainu16/bitbucket-dc-mcp)
+[![npm downloads per week](https://img.shields.io/npm/dw/@shibainu16/bitbucket-dc-mcp?label=downloads%2Fweek)](https://www.npmjs.com/package/@shibainu16/bitbucket-dc-mcp)
+[![npm downloads per month](https://img.shields.io/npm/dm/@shibainu16/bitbucket-dc-mcp?label=downloads%2Fmonth)](https://www.npmjs.com/package/@shibainu16/bitbucket-dc-mcp)
 [![CI](https://github.com/lvluu/bitbucket-dc-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/lvluu/bitbucket-dc-mcp/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
