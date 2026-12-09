@@ -50,8 +50,9 @@ test("longestStreak spans month ends", () => {
     expect(longestStreak([])).toBe(0);
 });
 
-test("powerLevel tiers", () => {
-    expect([0, 500, 5000, 10000].map(powerLevel)).toEqual(["Rookie", "Regular", "Super Saiyan", "Super Saiyan 3"]);
+test("powerLevel tiers up to Ultra Instinct", () => {
+    expect([0, 500, 2000, 4000, 6000, 8000, 10000, 15000, 20000].map(powerLevel)).toEqual(
+        ["Rookie", "Regular", "Elite", "Super Saiyan", "Super Saiyan 2", "Super Saiyan 3", "Super Saiyan God", "Super Saiyan Blue", "Ultra Instinct"]);
 });
 
 describe("renderRecap", () => {

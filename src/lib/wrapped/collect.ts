@@ -52,7 +52,7 @@ async function avatarOf(client: AxiosInstance, slug: string): Promise<string> {
 }
 
 /** Fetch the token user's year from the Bitbucket REST API (dashboard PRs, commits per repo, PR file lists) and aggregate it. */
-export async function collectRecap(year: number): Promise<Recap> {
+export async function collectRecap(year: number, log: (msg: string) => void = () => undefined): Promise<Recap> {
     const client = getClient();
     const slug = await currentUserSlug();
     const { data: me } = await client.get<{ name: string; displayName?: string; emailAddress?: string }>(`/users/${encodeURIComponent(slug)}`);
@@ -64,6 +64,7 @@ export async function collectRecap(year: number): Promise<Recap> {
         rawPrs.push(...await collect(paged<RawPr>(client, "/dashboard/pull-requests", { role: "AUTHOR", state, order: "NEWEST" }, p => before(p.createdDate))));
     }
     const mine = rawPrs.filter(p => inYear(p.createdDate));
+    log(`${String(mine.length)} pull requests`);
     const prs: PrIn[] = mine.map(p => ({ id: p.id, title: p.title, repo: p.toRef.repository.slug, state: p.state, created: p.createdDate, closed: p.closedDate }));
 
     const personal = `~${slug.toUpperCase()}`;
@@ -73,6 +74,7 @@ export async function collectRecap(year: number): Promise<Recap> {
         repoKeys.set(`${personal}/${r.slug}`, [personal, r.slug]);
     }
     const repos = [...repoKeys.values()];
+    log(`reading commits in ${String(repos.length)} repos`);
 
     const isMe = (a: RawCommit["author"]): boolean => a.slug === slug || a.name === me.name || (me.emailAddress !== undefined && a.emailAddress === me.emailAddress);
     const commitLists = await pool(repos, 6, async ([project, repo]) => {
@@ -83,6 +85,7 @@ export async function collectRecap(year: number): Promise<Recap> {
         return out;
     }, [] as CommitIn[]);
 
+    log(`${String(commitLists.flat().length)} commits; reading file lists of merged PRs`);
     const mergedRaw = mine.filter(p => p.state === "MERGED");
     const fileLists = await pool(mergedRaw, 12, async p => {
         const paths = await collect(paged<{ path: { extension?: string; name: string } }>(client,

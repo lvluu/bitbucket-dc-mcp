@@ -18,7 +18,7 @@ export async function wrappedCli(args: string[]): Promise<void> {
     initClient(loadConfig());
     const year = Number(flag(args, "--year") ?? new Date().getFullYear());
     console.error(`Collecting ${String(year)} from Bitbucket (a few minutes on a big server)...`);
-    const recap = await collectRecap(year);
+    const recap = await collectRecap(year, (m) => { console.error(m); });
     if (args.includes("--json")) {
         console.log(JSON.stringify(recap));
         return;

@@ -38,9 +38,13 @@ const top = <K extends string | number>(m: Map<K, number>, n: number): [K, numbe
 const bump = <K>(m: Map<K, number>, k: K, by = 1): void => { m.set(k, (m.get(k) ?? 0) + by); };
 const dayKey = (d: Date): string => `${String(d.getFullYear())}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
+/** Power level by commits in the year, Dragon Ball style: highest tier whose threshold is met. */
+const POWER_TIERS: [number, string][] = [
+    [20000, "Ultra Instinct"], [15000, "Super Saiyan Blue"], [10000, "Super Saiyan God"], [8000, "Super Saiyan 3"],
+    [6000, "Super Saiyan 2"], [4000, "Super Saiyan"], [2000, "Elite"], [500, "Regular"],
+];
 export function powerLevel(commits: number): string {
-    const tiers: [number, string][] = [[10000, "Super Saiyan 3"], [5000, "Super Saiyan"], [2000, "Elite"], [500, "Regular"]];
-    return tiers.find(([min]) => commits >= min)?.[1] ?? "Rookie";
+    return POWER_TIERS.find(([min]) => commits >= min)?.[1] ?? "Rookie";
 }
 
 /** Longest run of consecutive calendar days in a set of YYYY-MM-DD keys. */
