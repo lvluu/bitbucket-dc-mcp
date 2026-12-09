@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.10.3](https://github.com/lvluu/bitbucket-dc-mcp/compare/v1.10.2...v1.10.3) (2026-12-09)
+
+
+### Bug Fixes
+
+* wrapped recap hung forever on PRs with over 1000 files; add oxlint, oxfmt, tsrs ([#75](https://github.com/lvluu/bitbucket-dc-mcp/issues/75)) ([4b04844](https://github.com/lvluu/bitbucket-dc-mcp/commit/4b048441bc3040e8c83431c7789059fdc080a135))
+
 ## [1.10.2](https://github.com/lvluu/bitbucket-dc-mcp/compare/v1.10.1...v1.10.2) (2026-12-09)
 
 
