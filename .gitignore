@@ -2,3 +2,4 @@ node_modules/
 .env
 build/
 test/e2e/.last-run.json
+.fleet-out/
