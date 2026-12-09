@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.10.2](https://github.com/lvluu/bitbucket-dc-mcp/compare/v1.10.1...v1.10.2) (2026-12-09)
+
+
+### Bug Fixes
+
+* year recap (Bitbucket Wrapped) from the REST API ([#73](https://github.com/lvluu/bitbucket-dc-mcp/issues/73)) ([edc0ad8](https://github.com/lvluu/bitbucket-dc-mcp/commit/edc0ad8ed5690d17b21758f842d7733f19eb97da))
+
 ## [1.10.1](https://github.com/lvluu/bitbucket-dc-mcp/compare/v1.10.0...v1.10.1) (2026-12-02)
 
 
