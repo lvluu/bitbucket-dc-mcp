@@ -283,6 +283,17 @@ test("auth token: /health stays open and CORS preflight is not blocked", async (
     }
 });
 
+test("/wrapped needs the bearer token when one is set and rejects a bad year", async () => {
+    const app = await authApp("s3cret");
+    try {
+        expect((await fetch(new URL("/wrapped", app.url))).status).toBe(401);
+        const bad = await fetch(new URL("/wrapped?year=abc", app.url), { headers: { authorization: "Bearer s3cret" } });
+        expect(bad.status).toBe(400);
+    } finally {
+        await app.stop();
+    }
+});
+
 test("without an auth token /mcp stays open", async () => {
     const app = await authApp(undefined);
     try {
