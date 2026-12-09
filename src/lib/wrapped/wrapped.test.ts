@@ -82,3 +82,25 @@ describe("renderRecap", () => {
         expect(html.match(/class="card/g)?.length).toBe(3);
     });
 });
+
+describe("paged", () => {
+    // Bitbucket answers the last partial page of a 1001-file PR with isLastPage:false and nextPageStart:null.
+    test("stops on a null nextPageStart instead of restarting at page 0", async () => {
+        const starts: unknown[] = [];
+        const pages = [
+            { values: [1, 2], isLastPage: false, nextPageStart: 2 },
+            { values: [3], isLastPage: false, nextPageStart: null },
+        ];
+        const client = {
+            get: (_path: string, cfg: { params: { start?: number } }) => {
+                starts.push(cfg.params.start);
+                return Promise.resolve({ data: pages[starts.length - 1] ?? { values: [], isLastPage: true } });
+            },
+        };
+        const { paged, collect } = await import("./collect.js");
+        // oxlint-disable-next-line typescript/no-explicit-any
+        const got = await collect(paged<number>(client as any, "/x", {}));
+        expect(got).toEqual([1, 2, 3]);
+        expect(starts).toEqual([0, 2]);
+    });
+});

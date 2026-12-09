@@ -51,6 +51,7 @@ export interface Profile {
     user: string;
     name: string;
     avatar: string;
+    avatarUrl?: string;
 }
 export interface RecapInput {
     year: number;
@@ -68,6 +69,7 @@ export interface Recap {
     user: string;
     name: string;
     avatar: string;
+    avatarUrl?: string;
     repos: number;
     commits: number;
     activeDays: number;

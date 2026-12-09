@@ -20,7 +20,12 @@ function heat(r: Recap): string {
     return `<div class=heat>${cells.join("")}</div>`;
 }
 
-const avatar = (r: Recap): string => (r.avatar === "" ? "" : `<img class=av src="${r.avatar}">`);
+const avatar = (r: Recap): string =>
+    r.avatar === "" && r.avatarUrl === undefined
+        ? ""
+        : r.avatarUrl === undefined
+          ? `<img class=av src="${r.avatar}">`
+          : `<img class=av src="${esc(r.avatarUrl)}" onerror="this.onerror=null;this.src='${r.avatar}'">`;
 const head = (r: Recap, withAvatar: boolean): string =>
     `<div class=head>${withAvatar ? avatar(r) : ""}<div><h1>My ${String(r.year)}</h1><span class=tag>@${esc(r.user)}</span></div></div>`;
 

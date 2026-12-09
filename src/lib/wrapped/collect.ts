@@ -25,7 +25,21 @@ interface RawCommit {
 async function getRetry<T>(client: AxiosInstance, path: string, params: Record<string, unknown>): Promise<{ data: T }> {
     for (let attempt = 0; ; attempt++) {
         try {
-            return await client.get<T>(path, { params, signal: AbortSignal.timeout(30_000) });
+            // Bun does not always honour the abort signal on a stalled socket, so race a hard timer too.
+            const ctl = new AbortController();
+            const timer = setTimeout(() => {
+                ctl.abort();
+            }, 30_000);
+            const stall = new Promise<never>((_, reject) => {
+                ctl.signal.addEventListener("abort", () => {
+                    reject(new Error(`timeout after 30s: ${path}`));
+                });
+            });
+            try {
+                return await Promise.race([client.get<T>(path, { params, signal: ctl.signal }), stall]);
+            } finally {
+                clearTimeout(timer);
+            }
         } catch (error) {
             if (attempt >= 2) throw error;
         }
@@ -33,7 +47,7 @@ async function getRetry<T>(client: AxiosInstance, path: string, params: Record<s
 }
 
 /** Every value of a paged endpoint, newest-first lists may end early when `stop` says so. */
-async function* paged<T>(
+export async function* paged<T>(
     client: AxiosInstance,
     path: string,
     params: Record<string, unknown>,
@@ -46,19 +60,37 @@ async function* paged<T>(
             if (stop?.(v) === true) return;
             yield v;
         }
-        if (data.isLastPage !== false || data.nextPageStart === undefined) return;
+        // Bitbucket can send isLastPage:false with nextPageStart:null on a last partial page; null must stop, not restart at 0.
+        if (data.isLastPage !== false || typeof data.nextPageStart !== "number") return;
         start = data.nextPageStart;
     }
 }
 
-async function collect<T>(it: AsyncGenerator<T>): Promise<T[]> {
+export async function collect<T>(it: AsyncGenerator<T>): Promise<T[]> {
     const out: T[] = [];
     for await (const v of it) out.push(v);
     return out;
 }
 
 /** Run `fn` over `items` with at most `n` in flight; a failing item yields `fallback` (no access, empty repo). */
-async function pool<T, R>(items: T[], n: number, fn: (t: T) => Promise<R>, fallback: R): Promise<R[]> {
+/** "file lists 300/1935 (15%), about 2m left": a line per ~5 % step, with an ETA from the elapsed time. */
+function progress(label: string, total: number, log: (msg: string) => void): () => void {
+    const started = Date.now();
+    let done = 0;
+    let lastPct = 0;
+    return () => {
+        done++;
+        const pct = Math.floor((100 * done) / total);
+        if (pct < lastPct + 5 && done < total) return;
+        lastPct = pct;
+        const left = Math.round((((Date.now() - started) / done) * (total - done)) / 1000);
+        log(
+            `${label} ${String(done)}/${String(total)} (${String(pct)}%)${done < total ? `, about ${left >= 90 ? `${String(Math.round(left / 60))}m` : `${String(left)}s`} left` : ""}`,
+        );
+    };
+}
+
+async function pool<T, R>(items: T[], n: number, fn: (t: T) => Promise<R>, fallback: R, tick?: () => void): Promise<R[]> {
     const out = Array.from<R>({ length: items.length });
     let next = 0;
     await Promise.all(
@@ -66,6 +98,7 @@ async function pool<T, R>(items: T[], n: number, fn: (t: T) => Promise<R>, fallb
             while (next < items.length) {
                 const i = next++;
                 out[i] = await fn(items[i]).catch(() => fallback);
+                tick?.();
             }
         }),
     );
@@ -84,12 +117,14 @@ async function avatarOf(client: AxiosInstance, slug: string): Promise<string> {
     }
 }
 
+/** Bitbucket serves the uploaded avatar only to a browser session; a token gets the default image, so the page tries the real URL first. */
 /** Fetch the token user's year from the Bitbucket REST API (dashboard PRs, commits per repo, PR file lists) and aggregate it. */
 export async function collectRecap(year: number, log: (msg: string) => void = () => undefined): Promise<Recap> {
     const client = getClient();
     const slug = await currentUserSlug();
-    const { data: me } = await client.get<{ name: string; displayName?: string; emailAddress?: string }>(
+    const { data: me } = await client.get<{ name: string; displayName?: string; emailAddress?: string; avatarUrl?: string }>(
         `/users/${encodeURIComponent(slug)}`,
+        { params: { avatarSize: 192 } },
     );
     const inYear = (t: number): boolean => new Date(t).getFullYear() === year;
     const before = (t: number): boolean => new Date(t).getFullYear() < year;
@@ -145,6 +180,7 @@ export async function collectRecap(year: number, log: (msg: string) => void = ()
             return out;
         },
         [] as CommitIn[],
+        progress("commits: repos", repos.length, log),
     );
 
     log(`${String(commitLists.flat().length)} commits; reading file lists of merged PRs`);
@@ -163,9 +199,11 @@ export async function collectRecap(year: number, log: (msg: string) => void = ()
             return paths.map((v) => (v.path.extension ? `.${v.path.extension.toLowerCase()}` : v.path.name));
         },
         [] as string[],
+        progress("file lists", mergedRaw.length, log),
     );
     const filesByPr = Object.fromEntries(mergedRaw.map((p, i) => [p.id, fileLists[i]]));
 
+    log("file lists done; reading reviews you approved");
     const approved = await collect(
         paged<RawPr>(
             client,
@@ -175,6 +213,7 @@ export async function collectRecap(year: number, log: (msg: string) => void = ()
         ),
     );
 
+    log(`${String(approved.length)} reviewed PRs; building the recap`);
     return aggregate({
         year,
         repos: repos.length,
@@ -182,6 +221,11 @@ export async function collectRecap(year: number, log: (msg: string) => void = ()
         prs,
         filesByPr,
         reviewsApproved: approved.filter((p) => inYear(p.createdDate)).length,
-        profile: { user: slug, name: me.displayName ?? me.name, avatar: await avatarOf(client, slug) },
+        profile: {
+            user: slug,
+            name: me.displayName ?? me.name,
+            avatar: await avatarOf(client, slug),
+            avatarUrl: me.avatarUrl === undefined ? undefined : `${getOriginUrl()}${me.avatarUrl}`,
+        },
     });
 }
