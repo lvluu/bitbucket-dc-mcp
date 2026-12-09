@@ -84,7 +84,7 @@ const pullRequestsModule = {
                     fromRef: { id: branchRef(args.sourceBranch), repository: source },
                     toRef: { id: branchRef(args.targetBranch), repository: target },
                 };
-                if (args.reviewers != null && args.reviewers.length > 0) {
+                if (args.reviewers !== undefined && args.reviewers !== null && args.reviewers.length > 0) {
                     payload.reviewers = args.reviewers
                         .filter((name) => name.trim().length > 0)
                         .map((name) => ({ user: { name: name.trim() } }));

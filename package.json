@@ -12,12 +12,17 @@
     "e2e:docker": "docker compose -f test/e2e/compose.yaml up -d --build && E2E_STUB_URL=http://127.0.0.1:7990 bun test test/e2e; rc=$?; docker compose -f test/e2e/compose.yaml down; exit $rc",
     "build": "tsc && chmod 755 build/index.js",
     "prepublishOnly": "bun run typecheck && bun test src && bun run build",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsrs --noEmit",
     "inspect": "bun run build && npx @modelcontextprotocol/inspector node build/index.js",
     "inspect:http": "bun run build && npx @modelcontextprotocol/inspector http://localhost:3000/mcp",
     "serve:stdio": "bun run build && MCP_TRANSPORT=stdio node build/index.js",
     "serve:http": "bun run build && MCP_TRANSPORT=http PORT=3000 node build/index.js",
-    "dev": "MCP_TRANSPORT=stdio bun src/index.ts"
+    "dev": "MCP_TRANSPORT=stdio bun src/index.ts",
+    "typecheck:legacy": "tsc --noEmit",
+    "lint": "oxlint .",
+    "lint:fix": "oxlint . --fix",
+    "format": "oxfmt --check src/lib/wrapped src/server/wrapped-cli.ts .oxlintrc.json .oxfmtrc.json",
+    "format:fix": "oxfmt src/lib/wrapped src/server/wrapped-cli.ts .oxlintrc.json .oxfmtrc.json"
   },
   "keywords": [
     "mcp",
@@ -54,11 +59,15 @@
     "zod": "^3.25.0"
   },
   "devDependencies": {
+    "@types/bun": "latest",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.4",
     "@types/node": "^24.9.1",
-    "typescript": "^7.0.2",
-    "@types/bun": "latest"
+    "oxfmt": "0.57.0",
+    "oxlint": "1.93.0",
+    "oxlint-tsgolint": "7.0.2005",
+    "tsrs": "0.25.0-ts7.1.0-beta",
+    "typescript": "^7.0.2"
   },
   "publishConfig": {
     "access": "public",

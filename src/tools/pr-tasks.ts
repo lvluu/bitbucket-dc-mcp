@@ -22,7 +22,7 @@ const prTasksModule = {
             try {
                 const client = getClient();
                 // In DC, tasks are blocker comments. Fetch activities and filter.
-                const result = await fetchFiltered<PrActivity, PrComment>(client, `${prPath(args.projectKey, args.repoSlug, args.prId)}/activities`, (a) => a.action === "COMMENTED" && a.comment != null && a.comment.severity === "BLOCKER" ? a.comment as PrComment : undefined, { limit: args.limit, start: args.start, all: args.all });
+                const result = await fetchFiltered<PrActivity, PrComment>(client, `${prPath(args.projectKey, args.repoSlug, args.prId)}/activities`, (a) => a.action === "COMMENTED" && a.comment !== undefined && a.comment !== null && a.comment.severity === "BLOCKER" ? a.comment as PrComment : undefined, { limit: args.limit, start: args.start, all: args.all });
                 return jsonResult(pageResult(result, summarizeArray(result.values, summarizeComment)));
             }
             catch (error) {

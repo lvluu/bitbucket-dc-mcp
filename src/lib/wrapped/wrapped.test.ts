@@ -4,11 +4,15 @@ import { renderRecap } from "./render.js";
 
 const at = (y: number, m: number, d: number, h = 12): number => new Date(y, m - 1, d, h).getTime();
 const input: RecapInput = {
-    year: 2026, repos: 2, reviewsApproved: 3,
+    year: 2026,
+    repos: 2,
+    reviewsApproved: 3,
     profile: { user: "ada", name: "Ada <Lovelace>", avatar: "" },
     commits: [
-        { repo: "a", at: at(2026, 3, 2), subject: "feat(x): one" }, { repo: "a", at: at(2026, 3, 3), subject: "fix: two" },
-        { repo: "b", at: at(2026, 3, 4), subject: "docs: three" }, { repo: "a", at: at(2026, 3, 9), subject: "no prefix" },
+        { repo: "a", at: at(2026, 3, 2), subject: "feat(x): one" },
+        { repo: "a", at: at(2026, 3, 3), subject: "fix: two" },
+        { repo: "b", at: at(2026, 3, 4), subject: "docs: three" },
+        { repo: "a", at: at(2026, 3, 9), subject: "no prefix" },
     ],
     prs: [
         { id: 1, title: "big", repo: "a", state: "MERGED", created: at(2026, 3, 2, 0), closed: at(2026, 3, 2, 2) },
@@ -25,10 +29,14 @@ describe("aggregate", () => {
         expect(r.activeDays).toBe(4);
         expect(r.longestStreak).toBe(3);
         expect(r.topRepos[0]).toEqual(["a", 3]);
-        expect(r.topKinds.map(k => k[0]).sort()).toEqual(["docs", "feat", "fix"]);
+        expect(r.topKinds.map((k) => k[0]).sort()).toEqual(["docs", "feat", "fix"]);
     });
     test("language share is over code files only (md ignored)", () => {
-        expect(r.languages).toEqual([["TypeScript", 50], ["Java", 25], ["Python", 25]]);
+        expect(r.languages).toEqual([
+            ["TypeScript", 50],
+            ["Java", 25],
+            ["Python", 25],
+        ]);
         expect(r.filesChanged).toBe(5);
     });
     test("PR numbers, median merge time and biggest PR", () => {
@@ -51,8 +59,17 @@ test("longestStreak spans month ends", () => {
 });
 
 test("powerLevel tiers up to Ultra Instinct", () => {
-    expect([0, 500, 2000, 4000, 6000, 8000, 10000, 15000, 20000].map(powerLevel)).toEqual(
-        ["Rookie", "Regular", "Elite", "Super Saiyan", "Super Saiyan 2", "Super Saiyan 3", "Super Saiyan God", "Super Saiyan Blue", "Ultra Instinct"]);
+    expect([0, 500, 2000, 4000, 6000, 8000, 10000, 15000, 20000].map(powerLevel)).toEqual([
+        "Rookie",
+        "Regular",
+        "Elite",
+        "Super Saiyan",
+        "Super Saiyan 2",
+        "Super Saiyan 3",
+        "Super Saiyan God",
+        "Super Saiyan Blue",
+        "Ultra Instinct",
+    ]);
 });
 
 describe("renderRecap", () => {
@@ -61,7 +78,29 @@ describe("renderRecap", () => {
         expect(html).toContain("Ada &lt;Lovelace&gt;");
         expect(html).not.toContain("Ada <Lovelace>");
         expect(html.match(/class="sl /g)?.length).toBe(9);
-        expect(html).toContain('rel=icon');
+        expect(html).toContain("rel=icon");
         expect(html.match(/class="card/g)?.length).toBe(3);
+    });
+});
+
+describe("paged", () => {
+    // Bitbucket answers the last partial page of a 1001-file PR with isLastPage:false and nextPageStart:null.
+    test("stops on a null nextPageStart instead of restarting at page 0", async () => {
+        const starts: unknown[] = [];
+        const pages = [
+            { values: [1, 2], isLastPage: false, nextPageStart: 2 },
+            { values: [3], isLastPage: false, nextPageStart: null },
+        ];
+        const client = {
+            get: (_path: string, cfg: { params: { start?: number } }) => {
+                starts.push(cfg.params.start);
+                return Promise.resolve({ data: pages[starts.length - 1] ?? { values: [], isLastPage: true } });
+            },
+        };
+        const { paged, collect } = await import("./collect.js");
+        // oxlint-disable-next-line typescript/no-explicit-any
+        const got = await collect(paged<number>(client as any, "/x", {}));
+        expect(got).toEqual([1, 2, 3]);
+        expect(starts).toEqual([0, 2]);
     });
 });
