@@ -4,6 +4,9 @@ import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/
 import { isInitializeRequest } from "@modelcontextprotocol/sdk/types.js";
 import cors from "cors";
 import express, { type Express, type Request, type Response } from "express";
+import { collectRecap } from "#lib/wrapped/collect.js";
+import { renderRecap } from "#lib/wrapped/render.js";
+import type { Recap } from "#lib/wrapped/stats.js";
 
 export interface HttpApp {
     app: Express;
@@ -106,7 +109,7 @@ export function createHttpApp(createServer: () => Promise<McpServer>, corsOrigin
 
     const authToken = options.authToken;
     if (authToken !== undefined && authToken !== "") {
-        app.use("/mcp", (req, res, next) => {
+        app.use(["/mcp", "/wrapped"], (req, res, next) => {
             // Preflights carry no credentials; the cors middleware above has already answered them.
             if (req.method === "OPTIONS" || hasValidBearer(req.headers.authorization, authToken)) {
                 next();
@@ -116,6 +119,32 @@ export function createHttpApp(createServer: () => Promise<McpServer>, corsOrigin
             sendJsonRpcError(res, 401, -32001, "Unauthorized");
         });
     }
+
+    // Year recap of the token's user: HTML story by default, `?format=json` for the numbers. Cached 10 min per year (a run makes ~thousands of API calls).
+    const recaps = new Map<number, { at: number; recap: Promise<Recap> }>();
+    app.get("/wrapped", (req, res) => {
+        const year = Number(req.query.year ?? new Date(now()).getFullYear());
+        if (!Number.isInteger(year) || year < 2000 || year > 2100) {
+            res.status(400).json({ error: "year must be a 4-digit year" });
+            return;
+        }
+        let hit = recaps.get(year);
+        if (hit === undefined || now() - hit.at > 10 * 60 * 1000) {
+            hit = { at: now(), recap: collectRecap(year) };
+            recaps.set(year, hit);
+        }
+        hit.recap.then((recap) => {
+            if (req.query.format === "json") {
+                res.json(recap);
+            } else {
+                res.type("html").send(renderRecap(recap));
+            }
+        }).catch((error: unknown) => {
+            recaps.delete(year);
+            console.error("Wrapped failed:", error instanceof Error ? error.message : String(error));
+            res.status(502).json({ error: "Could not build the recap from Bitbucket" });
+        });
+    });
 
     async function startSession(req: Request, res: Response): Promise<void> {
         pendingInits++;

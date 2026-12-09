@@ -34,6 +34,10 @@ npx skills add lvluu/bitbucket-dc-mcp
 > Install the Bitbucket DC MCP server by following
 > https://github.com/lvluu/bitbucket-dc-mcp/blob/main/docs/agent-install.md
 
+## Year recap
+
+`npx -y @shibainu16/bitbucket-dc-mcp wrapped --open` builds a story-style recap of your year: [docs/wrapped.md](docs/wrapped.md).
+
 ## Try it
 
 - "Show open pull requests in PROJ/my-repo"
